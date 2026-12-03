@@ -1,22 +1,34 @@
-// // ### CLIENT VARIABLES ####
-// const wsUri = "ws://192.168.4.1/";
-// const websocket = new WebSocket(wsUri);
-// let isConnected = false;
-// let clientID = 9;
-// let data;
+// ### CLIENT VARIABLES ####
+const wsUri = "ws://192.168.4.1/";
+const websocket = new WebSocket(wsUri);
+let isConnected = false;
+let clientID = 9;
+let data;
 
-// websocket.addEventListener("error", e => {
-//     console.log(`ERROR: ${JSON.stringify(e)}`);
-// })
+websocket.addEventListener("error", e => {
+    console.log(`ERROR: ${JSON.stringify(e)}`);
+})
 
-// websocket.addEventListener("open", () => {
-//     console.log("CONNECTED");
-//     isConnected = true;
-// })
+websocket.addEventListener("open", () => {
+    console.log("CONNECTED");
+    isConnected = true;
+})
 
-// websocket.addEventListener("message", e => {
-//     data = JSON.parse(e.data);    
-// })
+websocket.addEventListener("message", e => {
+    data = JSON.parse(e.data);
+    console.log(data)
+       if(data.button_left === 1){
+        upX -= 5;
+       }
+       if(data.button_right === 1){
+        upX += 5;
+       }
+       if(data.light <= 1000){
+        shouldHide = true
+       }else{
+        shouldHide = false
+       }
+})
 
 
 // #### GAMES VARIABLES ####
@@ -41,6 +53,9 @@ let currentFrame = 0;
 let light;
 let font;
 let step = 0;
+let shouldHide = false;
+let upX = cs.w/2;
+
 
 async function setup() {
     createCanvas(cs.w, 600);
@@ -74,7 +89,7 @@ function draw() {
     if(player){
         if(currentScene === "game"){
             // LIGHT STATES
-            if (keyIsDown(LEFT_ARROW) === true) {
+            if (shouldHide === true) {
                 light.size = 5;
                 light.color = "rgb(233, 156, 40)";
                 light.area = 100;
@@ -107,7 +122,8 @@ function draw() {
 
             light.update_position(player);
             light.draw_light(player);
-            player.update_position(mouseX, currentFrame);
+            console.log(player)
+            player.update_position(currentFrame, upX); //mouseX, 
             currentFrame+=1;
             if(currentFrame === 6){
                 currentFrame = 0;
@@ -132,7 +148,7 @@ function draw() {
             light.draw_light_glow(player);
         }else{
             // idle screen
-            player.update_position(width/2, 0);
+            player.update_position(0, width/2);
             trees.forEach(tree=>tree.update_position());
             grasses.forEach(grass=>grass.update_position());
 
@@ -169,7 +185,7 @@ setInterval(()=>{
     if(currentScene === "game"){
         enemies.push(new Enemy(random(100, cs.w-100), -10, enemiesSkin))
     }    
-}, treeSpawnSpeed/10);
+}, treeSpawnSpeed*2);
 
 
 

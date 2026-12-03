@@ -8,9 +8,9 @@ class Player{
         this.zoneH = colliderHeight*2.5;
     }
 
-    update_position(posX, skinIndex){
+    update_position(skinIndex, posX = 400){
         this.x = posX;
-        image(playerSkins[skinIndex], this.x, this.y)        
+        image(playerSkins[skinIndex], this.x, this.y, this.w, this.h);        
     }
 
     debug(){
